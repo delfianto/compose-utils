@@ -30,8 +30,8 @@ pub struct ServiceConfig {
 #[derive(Debug, Deserialize)]
 pub struct DependenciesConfig {
     /// Map of service names to their dependency configuration.
-    /// The TOML key should be `[dependencies.<service_name>]`.
-    #[serde(default, rename = "dependencies")]
+    /// The TOML keys are the service names themselves.
+    #[serde(flatten)]
     pub services: HashMap<String, ServiceConfig>,
 }
 
@@ -59,10 +59,10 @@ mod tests {
     #[test]
     fn test_parse_simple_dependencies() {
         let toml_content = r#"
-            [dependencies.bifrost]
+            [bifrost]
             requires = ["pgvector"]
 
-            [dependencies.open-webui]
+            [open-webui]
             requires = ["pgvector", "bifrost"]
             wants = ["ollama", "qdrant", "classifier"]
         "#;
@@ -92,7 +92,7 @@ mod tests {
     #[test]
     fn test_parse_expanded_dependencies() {
         let toml_content = r#"
-            [dependencies.db]
+            [db]
             binds_to = ["docker"]
             after = ["docker", "network"]
         "#;

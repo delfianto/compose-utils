@@ -111,6 +111,13 @@ pub fn get_bare_name(service: &str) -> &str {
 /// * `ctx` - The application context.
 /// * `name` - The project name.
 pub fn get_compose_dir(ctx: &Context, name: &str) -> PathBuf {
+    if let Ok(cwd) = std::env::current_dir() {
+        if cwd.join("compose.yaml").exists() || cwd.join("docker-compose.yaml").exists() {
+            verbose!("Current directory is a compose project, using it.");
+            return cwd;
+        }
+    }
+
     let bare = get_bare_name(name);
     let dir_path = name_to_dir_path(ctx, bare);
     ctx.compose_base.join(dir_path)

@@ -9,10 +9,9 @@ pub mod internal;
 pub mod ps;
 pub mod pull;
 pub mod service;
+pub mod stats;
 pub mod update;
 
 pub use pull::run_pull;
-pub use service::{
-    run_disable, run_enable, run_restart, run_start, run_status, run_stop,
-};
+pub use service::{run_disable, run_enable, run_restart, run_start, run_status, run_stop, run_logs};
 pub use update::run_update;

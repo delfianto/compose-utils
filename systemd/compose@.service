@@ -10,10 +10,9 @@ StartLimitIntervalSec=100
 Type=oneshot
 RemainAfterExit=yes
 EnvironmentFile=-/etc/compose.env
-EnvironmentFile=-%h/.config/compose.env
 EnvironmentFile=-%h/.config/docker/compose.env
-ExecStart=BINARY_PATH run-service %i
-ExecStop=BINARY_PATH stop-service %i
+ExecStart=BINARY_PATH up %i
+ExecStop=BINARY_PATH down %i
 
 Restart=on-failure
 RestartSec=10

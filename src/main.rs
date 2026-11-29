@@ -32,8 +32,52 @@ struct Cli {
 /// Available subcommands for the application.
 #[derive(Subcommand)]
 enum Commands {
-    /// Start services (systemctl start).
+    /// Manage Systemd services (wraps systemctl).
+    #[command(subcommand)]
+    Systemd(SystemdCommands),
+
+    /// Execute docker compose up (Internal use by systemd units).
     #[command(visible_alias = "up")]
+    Up {
+        /// Service name.
+        service: Option<String>,
+    },
+    /// Execute docker compose down (Internal use by systemd units).
+    #[command(visible_alias = "down")]
+    Down {
+        /// Service name.
+        service: Option<String>,
+    },
+
+    /// Pull new images and restart services if updated.
+    Update {
+        /// List of service names to update.
+        services: Vec<String>,
+    },
+    /// Pull images for services without restarting.
+    Pull {
+        /// List of service names to pull images for.
+        services: Vec<String>,
+    },
+    /// List Docker containers and their statuses.
+    Ps {
+        /// List of service names to filter by (optional).
+        services: Vec<String>,
+    },
+    /// Show resource usage statistics for containers.
+    Stats {
+        /// List of service names to filter by (optional).
+        services: Vec<String>,
+    },
+    /// Manage service dependencies.
+    Deps(deps::DepsArgs),
+    /// View or update global configuration.
+    Config(config::ConfigArgs),
+}
+
+#[derive(Subcommand)]
+enum SystemdCommands {
+    /// Start services (systemctl start).
     Start {
         /// List of service names to start.
         services: Vec<String>,
@@ -43,25 +87,13 @@ enum Commands {
         deps: Option<String>,
     },
     /// Stop services (systemctl stop).
-    #[command(visible_alias = "down")]
     Stop {
         /// List of service names to stop.
         services: Vec<String>,
     },
     /// Restart services (systemctl restart).
-    #[command(visible_alias = "reup")]
     Restart {
         /// List of service names to restart.
-        services: Vec<String>,
-    },
-    /// Pull new images and restart services if updated.
-    Update {
-        /// List of service names to update.
-        services: Vec<String>,
-    },
-    /// Pull images for services without restarting.
-    Pull {
-        /// List of service names to pull images for.
         services: Vec<String>,
     },
     /// Show service status (systemctl status).
@@ -83,23 +115,16 @@ enum Commands {
         /// List of service names to disable.
         services: Vec<String>,
     },
-    /// List Docker containers and their statuses.
-    Ps {
-        /// List of service names to filter by (optional).
-        services: Vec<String>,
-    },
-    /// Manage service dependencies.
-    Deps(deps::DepsArgs),
-    /// View or update global configuration.
-    Config(config::ConfigArgs),
-
-    #[command(hide = true)]
-    RunService {
+    /// View service logs (journalctl).
+    Logs {
+        /// Service name to view logs for.
         service: String,
-    },
-    #[command(hide = true)]
-    StopService {
-        service: String,
+        /// Follow log output.
+        #[arg(short, long)]
+        follow: bool,
+        /// Number of lines to show.
+        #[arg(short = 'n', long, default_value = "20")]
+        lines: usize,
     },
 }
 
@@ -118,19 +143,24 @@ async fn main() -> Result<()> {
     let ctx = get_context()?;
 
     match cli.command {
-        Commands::Start { services, deps } => commands::run_start(&ctx, &services, deps).await,
-        Commands::Stop { services } => commands::run_stop(&ctx, &services).await,
-        Commands::Restart { services } => commands::run_restart(&ctx, &services).await,
+        Commands::Systemd(cmd) => match cmd {
+            SystemdCommands::Start { services, deps } => commands::run_start(&ctx, &services, deps).await,
+            SystemdCommands::Stop { services } => commands::run_stop(&ctx, &services).await,
+            SystemdCommands::Restart { services } => commands::run_restart(&ctx, &services).await,
+            SystemdCommands::Status { services } => commands::run_status(&ctx, &services).await,
+            SystemdCommands::Enable { services, deps } => commands::run_enable(&ctx, &services, deps).await,
+            SystemdCommands::Disable { services } => commands::run_disable(&ctx, &services).await,
+            SystemdCommands::Logs { service, follow, lines } => commands::run_logs(&ctx, &service, follow, lines).await,
+        },
+        
+        Commands::Up { service } => commands::internal::run_service(&ctx, service.as_deref()),
+        Commands::Down { service } => commands::internal::stop_service(&ctx, service.as_deref()),
+
         Commands::Update { services } => commands::run_update(&ctx, &services).await,
         Commands::Pull { services } => commands::run_pull(&ctx, &services).await,
-        Commands::Status { services } => commands::run_status(&ctx, &services).await,
-        Commands::Enable { services, deps } => commands::run_enable(&ctx, &services, deps).await,
-        Commands::Disable { services } => commands::run_disable(&ctx, &services).await,
         Commands::Ps { services } => commands::ps::run_ps(&ctx, &services).await,
+        Commands::Stats { services } => commands::stats::run_stats(&ctx, &services).await,
         Commands::Deps(args) => deps::run(&ctx, args).await,
         Commands::Config(args) => config::run(&ctx, args),
-
-        Commands::RunService { service } => commands::internal::run_service(&ctx, &service),
-        Commands::StopService { service } => commands::internal::stop_service(&ctx, &service),
     }
 }

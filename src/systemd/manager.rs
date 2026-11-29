@@ -96,6 +96,34 @@ pub fn restart_unit(ctx: &Context, unit: &str) -> Result<()> {
     run_systemctl(ctx, "restart", Some(unit))
 }
 
+/// Shows logs for a specific unit using journalctl.
+pub fn show_logs(ctx: &Context, unit: &str, follow: bool, lines: usize) -> Result<()> {
+    let mut cmd = Command::new("journalctl");
+    
+    // Ensure shell uses UTF-8 for pretty text output.
+    cmd.env("LC_ALL", "C.UTF-8");
+
+    if !ctx.is_root {
+        cmd.arg("--user");
+    }
+
+    cmd.arg("-u").arg(unit);
+    cmd.arg("-n").arg(lines.to_string());
+
+    if follow {
+        cmd.arg("-f");
+    }
+
+    // Interactive command, let it stream to stdout/stderr
+    let status = cmd.status()?;
+
+    if !status.success() {
+        bail!("journalctl exited with error");
+    }
+
+    Ok(())
+}
+
 fn run_systemctl(ctx: &Context, action: &str, unit: Option<&str>) -> Result<()> {
     let mut cmd = systemctl_cmd(ctx);
     cmd.arg(action);

@@ -33,6 +33,10 @@ pub struct DepsArgs {
     /// Reset all dependencies for the service by removing the override file.
     #[arg(long, help = "Clear all dependencies")]
     pub clear: bool,
+
+    /// Apply a dependency graph from a TOML file.
+    #[arg(long, help = "Apply dependencies from a TOML file")]
+    pub apply: Option<String>,
 }
 
 /// Entry point for the `deps` command.
@@ -42,6 +46,10 @@ pub struct DepsArgs {
 /// * `ctx` - The application context.
 /// * `args` - The parsed command arguments.
 pub async fn run(ctx: &Context, args: DepsArgs) -> Result<()> {
+    if let Some(path) = args.apply {
+        return apply_from_file(ctx, &path).await;
+    }
+
     match args.service {
         Some(service) => {
             if args.clear {
@@ -61,6 +69,39 @@ pub async fn run(ctx: &Context, args: DepsArgs) -> Result<()> {
             list_all_deps(ctx).await
         }
     }
+}
+
+async fn apply_from_file(ctx: &Context, path_str: &str) -> Result<()> {
+    let path = std::path::Path::new(path_str);
+    println!("Loading dependencies from {}...", path.display());
+
+    let config = crate::compose::dependencies::load_dependencies(path)?;
+    let mut updated = false;
+
+    for (service_name, service_config) in &config.services {
+        let bare = crate::systemd::service::get_bare_name(service_name);
+        let dir = crate::systemd::service::get_compose_dir(ctx, bare);
+
+        if dir.exists() {
+            apply_dependencies(ctx, service_name, service_config)?;
+            updated = true;
+        } else {
+            println!(
+                "Warning: Service '{}' defined in dependency file not found in projects (checked at {}).",
+                service_name,
+                dir.display()
+            );
+        }
+    }
+
+    if updated {
+        println!("Successfully applied dependency graph.");
+        crate::systemd::manager::daemon_reload(ctx)?;
+    } else {
+        println!("No services found to update dependencies for.");
+    }
+
+    Ok(())
 }
 
 async fn clear_deps(ctx: &Context, service: &str) -> Result<()> {

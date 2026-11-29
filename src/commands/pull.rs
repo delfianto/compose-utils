@@ -14,6 +14,7 @@ pub async fn run_pull(ctx: &Context, services: &[String]) -> Result<()> {
 
         let status = Command::new("docker")
             .arg("compose")
+            .args(crate::compose::get_env_file_args(&dir))
             .arg("pull")
             .current_dir(&dir)
             .status()

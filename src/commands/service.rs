@@ -161,3 +161,17 @@ pub async fn run_disable(ctx: &Context, names: &[String]) -> Result<()> {
 
     Ok(())
 }
+
+/// Executes the `logs` command (via journalctl).
+pub async fn run_logs(
+    ctx: &Context,
+    service: &str,
+    follow: bool,
+    lines: usize,
+) -> Result<()> {
+    let bare = get_bare_name(service);
+    let unit_name = normalize_unit_name(ctx, bare);
+
+    crate::systemd::manager::show_logs(ctx, &unit_name, follow, lines)?;
+    Ok(())
+}
