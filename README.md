@@ -24,7 +24,7 @@ previous package, answer `y`. You can also build the package from the
 checksum-verified release archive with `makepkg -si`:
 
 ```sh
-git clone --branch arch-v0.3.1-2 https://github.com/delfianto/compose-utils.git
+git clone --branch v0.3.1 https://github.com/delfianto/compose-utils.git
 cd compose-utils/arch
 makepkg -si
 ```
