@@ -1,22 +1,28 @@
 pkgname=compose-utils
 pkgver=0.3.1
-pkgrel=2
+pkgrel=1
 pkgdesc='Docker Compose helper and systemd controller'
 arch=('x86_64')
 url='https://github.com/delfianto/compose-utils'
 license=('MIT')
 groups=('tc')
 depends=('glibc' 'libgcc' 'docker' 'docker-compose' 'systemd')
+makedepends=('cargo')
 options=('!strip' '!debug')
-_archive="compose-utils-v$pkgver-linux-x86_64"
-source=("$url/releases/download/v$pkgver/$_archive.tar.gz")
-sha256sums=('9a9d76f9a49b76fc728ce033d133a28d4903237ca0b7105c9884b237d390e1ab')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('d6ba1815601409a93e000375dffa5d0a451caca234f71e4c1702450ca5677d80')
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    unset CFLAGS CXXFLAGS LDFLAGS RUSTFLAGS
+    cargo build --release --locked
+}
 
 package() {
-    cd "$srcdir/$_archive"
-    install -Dm0755 composectl "$pkgdir/usr/bin/composectl"
-    ln -s composectl "$pkgdir/usr/bin/compose"
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm0755 target/release/composectl "$pkgdir/usr/bin/composectl"
     install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    install -Dm0644 compose.env "$pkgdir/usr/share/doc/$pkgname/compose.env"
-    install -Dm0644 compose@.service "$pkgdir/usr/lib/systemd/user/compose@.service"
+    ln -s composectl "$pkgdir/usr/bin/compose"
+    install -Dm0644 systemd/compose.env "$pkgdir/usr/share/doc/$pkgname/compose.env"
+    install -Dm0644 systemd/compose@.service "$pkgdir/usr/lib/systemd/user/compose@.service"
 }
