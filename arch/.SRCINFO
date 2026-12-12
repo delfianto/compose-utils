@@ -15,6 +15,6 @@ pkgbase = compose-utils
 	options = !strip
 	options = !debug
 	source = https://github.com/delfianto/compose-utils/releases/download/v0.3.1/compose-utils-0.3.1.tar.gz
-	sha256sums = d6ba1815601409a93e000375dffa5d0a451caca234f71e4c1702450ca5677d80
+	sha256sums = 80fe473a74ba26f0a658e0a571596f8f2710f976d1d2e5ba97cf2eeb2b50d10b
 
 pkgname = compose-utils
