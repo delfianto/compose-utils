@@ -5,6 +5,7 @@ pkgdesc='Docker Compose helper and systemd controller'
 arch=('x86_64')
 url='https://github.com/delfianto/compose-utils'
 license=('MIT')
+groups=('tc')
 depends=('glibc' 'libgcc' 'docker' 'docker-compose' 'systemd')
 provides=("compose-utils-bin=$pkgver-$pkgrel")
 conflicts=('compose-utils-bin')
