@@ -1,5 +1,5 @@
 pkgname=compose-utils
-pkgver=0.3.1
+pkgver=0.3.1.tc
 pkgrel=2
 pkgdesc='Docker Compose helper and systemd controller'
 arch=('x86_64')
