@@ -1,6 +1,6 @@
 pkgbase = compose-utils
 	pkgdesc = Docker Compose helper and systemd controller
-	pkgver = 0.3.1
+	pkgver = 0.3.2
 	pkgrel = 1
 	url = https://github.com/delfianto/compose-utils
 	arch = x86_64
@@ -14,7 +14,7 @@ pkgbase = compose-utils
 	depends = systemd
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/compose-utils/releases/download/v0.3.1/compose-utils-0.3.1.tar.gz
-	sha256sums = 80fe473a74ba26f0a658e0a571596f8f2710f976d1d2e5ba97cf2eeb2b50d10b
+	source = https://github.com/delfianto/compose-utils/releases/download/v0.3.2/compose-utils-0.3.2.tar.gz
+	sha256sums = b2d5bedc02226d52271b8760641f7e8c2763dfaa1ba7ab6ccd07d3cf01c02e42
 
 pkgname = compose-utils
